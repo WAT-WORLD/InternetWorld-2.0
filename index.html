@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IternetWorld</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+    --bg:#07101f;
+    --bar:#0d1728;
+    --card:#13213a;
+    --text:#fff;
+    --muted:#94a3b8;
+    --line:#263853;
+    --accent:#2563eb;
+}
+
+body.light{
+    --bg:#eef3f9;
+    --bar:#fff;
+    --card:#fff;
+    --text:#172033;
+    --muted:#64748b;
+    --line:#d5deea;
+}
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    font-family:Segoe UI,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow:hidden;
+}
+
+button,input{font:inherit}
+button{cursor:pointer}
+
+#app{
+    width:100%;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+}
+
+#tabs{
+    height:50px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 8px;
+    background:var(--bar);
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+}
+
+.tab{
+    height:37px;
+    min-width:150px;
+    max-width:240px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:0 10px;
+    border:1px solid transparent;
+    border-radius:11px;
+    background:transparent;
+    color:var(--muted);
+}
+
+.tab.active{
+    background:var(--card);
+    border-color:var(--line);
+    color:var(--text);
+}
+
+.tab-title{
+    flex:1;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.tab-close{
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    font-size:18px;
+}
+
+.newtab{
+    width:38px;
+    height:37px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--card);
+    color:var(--text);
+    font-size:20px;
+}
+
+#toolbar{
+    min-height:59px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    background:var(--bar);
+    border-bottom:1px solid var(--line);
+}
+
+.logo{
+    font-size:18px;
+    font-weight:900;
+    margin-right:5px;
+    white-space:nowrap;
+}
+
+.logo span,.brand span{color:var(--accent)}
+
+.tool{
+    width:36px;
+    height:36px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:var(--card);
+    color:var(--text);
+}
+
+#addressForm{
+    flex:1;
+    display:flex;
+    gap:7px;
+}
+
+#addressInput{
+    flex:1;
+    min-width:0;
+    height:38px;
+    border:1px solid var(--line);
+    border-radius:11px;
+    background:var(--card);
+    color:var(--text);
+    padding:0 14px;
+    outline:none;
+}
+
+.go{
+    height:38px;
+    border:0;
+    border-radius:10px;
+    background:var(--accent);
+    color:white;
+    padding:0 18px;
+    font-weight:bold;
+}
+
+.login{
+    height:36px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:var(--card);
+    color:var(--text);
+    padding:0 13px;
+    font-weight:bold;
+}
+
+#page{
+    flex:1;
+    overflow:auto;
+    background:var(--bg);
+}
+
+.home{
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+}
+
+.brand{
+    font-size:clamp(45px,7vw,75px);
+    font-weight:900;
+    letter-spacing:-4px;
+}
+
+.subtitle{
+    color:var(--muted);
+    margin-top:10px;
+    margin-bottom:28px;
+    text-align:center;
+}
+
+.search{
+    width:min(760px,95%);
+    display:flex;
+    gap:8px;
+}
+
+.search input{
+    flex:1;
+    min-width:0;
+    height:54px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:var(--card);
+    color:var(--text);
+    padding:0 18px;
+    outline:none;
+}
+
+.search button{
+    height:54px;
+    border:0;
+    border-radius:16px;
+    background:var(--accent);
+    color:white;
+    padding:0 25px;
+    font-weight:bold;
+}
+
+.shortcuts{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    margin-top:25px;
+    max-width:850px;
+}
+
+.shortcut{
+    border:1px solid var(--line);
+    border-radius:11px;
+    padding:11px 15px;
+    background:var(--card);
+    color:var(--text);
+}
+
+.shortcut:hover{border-color:var(--accent)}
+
+.download{
+    background:var(--accent);
+    color:white;
+    border-color:var(--accent);
+}
+
+.status{
+    margin-top:20px;
+    min-height:20px;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.site{
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+}
+
+.sitebar{
+    min-height:42px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:0 15px;
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    color:var(--muted);
+    font-size:13px;
+}
+
+.frame{
+    flex:1;
+    width:100%;
+    border:0;
+    background:white;
+}
+
+#menu{
+    position:fixed;
+    right:12px;
+    top:112px;
+    width:280px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:15px;
+    padding:10px;
+    display:none;
+    z-index:100;
+    box-shadow:0 20px 50px rgba(0,0,0,.4);
+}
+
+.menuButton{
+    width:100%;
+    padding:13px;
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:var(--text);
+    text-align:left;
+}
+
+.menuButton:hover{background:rgba(127,127,127,.15)}
+
+#overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:200;
+}
+
+.modal{
+    width:min(450px,92%);
+    max-height:85vh;
+    overflow:auto;
+    background:var(--card);
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px;
+}
+
+.modal input{
+    width:100%;
+    height:42px;
+    margin:7px 0;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:var(--bg);
+    color:var(--text);
+    padding:0 12px;
+}
+
+.primary{
+    width:100%;
+    min-height:42px;
+    border:0;
+    border-radius:9px;
+    background:var(--accent);
+    color:white;
+    font-weight:bold;
+    margin-top:8px;
+}
+
+.close{
+    width:100%;
+    min-height:40px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:var(--card);
+    color:var(--text);
+    margin-top:8px;
+}
+
+@media(max-width:700px){
+    .logo,.login{display:none}
+    .brand{font-size:45px;letter-spacing:-2px}
+    .tab{min-width:120px}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+    <div id="tabs"></div>
+
+    <div id="toolbar">
+        <div class="logo">Iternet<span>World</span></div>
+
+        <button class="tool" onclick="goBack()">←</button>
+        <button class="tool" onclick="goForward()">→</button>
+        <button class="tool" onclick="reloadPage()">↻</button>
+        <button class="tool" onclick="goHome()">⌂</button>
+
+        <form id="addressForm">
+            <input id="addressInput"
+                   placeholder="Pesquisar ou escrever um endereço"
+                   autocomplete="off">
+            <button class="go">Ir</button>
+        </form>
+
+        <button class="tool" onclick="addFavorite()">★</button>
+
+        <button class="login"
+                id="loginButton"
+                onclick="openLogin()">Entrar</button>
+
+        <button class="tool" onclick="toggleMenu()">☰</button>
+    </div>
+
+    <main id="page"></main>
+</div>
+
+<div id="menu">
+    <button class="menuButton" onclick="showFavorites()">⭐ Favoritos</button>
+    <button class="menuButton" onclick="showHistory()">🕘 Histórico</button>
+    <button class="menuButton" onclick="showDownloads()">⬇ Downloads</button>
+    <button class="menuButton" onclick="openAI()">🤖 IternetWorld AI</button>
+    <button class="menuButton" onclick="toggleTheme()">🌙 Modo escuro / claro</button>
+</div>
+
+<div id="overlay">
+    <div class="modal" id="modal"></div>
+</div>
+
+<script>
+/* ELECTRON */
+let ipcRenderer = null;
+
+try{
+    if(typeof window.require === "function"){
+        ipcRenderer = window.require("electron").ipcRenderer;
+    }
+}catch(error){
+    console.log("Electron IPC não disponível.",error);
+}
+
+/* DADOS */
+const HIST_KEY = "iw_history";
+const FAV_KEY = "iw_favorites";
+const THEME_KEY = "iw_theme";
+const CURRENT_KEY = "IternetWorldCurrentUser";
+
+let tabs = [];
+let active = 0;
+
+function readList(key){
+    try{
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+    }catch{
+        return [];
+    }
+}
+
+let history = readList(HIST_KEY);
+let favorites = readList(FAV_KEY);
+
+const sites = [
+    ["YouTube","https://www.youtube.com/"],
+    ["Google","https://www.google.com/"],
+    ["GitHub","https://github.com/"],
+    ["Facebook","https://www.facebook.com/"],
+    ["Instagram","https://www.instagram.com/"],
+    ["TikTok","https://www.tiktok.com/"],
+    ["Wikipedia","https://pt.wikipedia.org/"],
+    ["Twitch","https://www.twitch.tv/"]
+];
+
+function esc(text){
+    return String(text || "").replace(/[&<>"']/g,c=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[c]);
+}
+
+function save(){
+    localStorage.setItem(HIST_KEY,JSON.stringify(history));
+    localStorage.setItem(FAV_KEY,JSON.stringify(favorites));
+}
+
+function current(){
+    return tabs[active];
+}
+
+/* ABAS */
+function createTab(){
+    tabs.push({title:"Nova aba",url:""});
+    active = tabs.length-1;
+    renderTabs();
+    goHome();
+}
+
+function renderTabs(){
+    const container = document.getElementById("tabs");
+    container.innerHTML = "";
+
+    tabs.forEach((tab,index)=>{
+        const element = document.createElement("div");
+        element.className = "tab" + (index===active ? " active" : "");
+        element.onclick = ()=>{
+            active=index;
+            showTab();
+        };
+
+        const title = document.createElement("span");
+        title.className = "tab-title";
+        title.textContent = tab.title || "Nova aba";
+
+        const close = document.createElement("button");
+        close.className = "tab-close";
+        close.textContent = "×";
+        close.onclick = event=>{
+            event.stopPropagation();
+            closeTab(index);
+        };
+
+        element.append(title,close);
+        container.appendChild(element);
+    });
+
+    const plus = document.createElement("button");
+    plus.className = "newtab";
+    plus.textContent = "+";
+    plus.onclick = createTab;
+    container.appendChild(plus);
+}
+
+function closeTab(index){
+    tabs.splice(index,1);
+
+    if(tabs.length===0){
+        createTab();
+        return;
+    }
+
+    if(active>=tabs.length) active=tabs.length-1;
+    renderTabs();
+    showTab();
+}
+
+function showTab(){
+    if(!current()){
+        createTab();
+        return;
+    }
+
+    if(current().url){
+        if(current().url.startsWith("search:")){
+            renderSearch(current().url.substring(7));
+        }else{
+            renderSite(current().url,false);
+        }
+    }else{
+        goHome();
+    }
+}
+
+/* PÁGINA INICIAL */
+function goHome(){
+    current().title = "Nova aba";
+    current().url = "";
+
+    renderTabs();
+    document.getElementById("addressInput").value = "";
+
+    document.getElementById("page").innerHTML = `
+        <section class="home">
+            <div class="brand">Iternet<span>World</span></div>
+            <div class="subtitle">Pesquisa e navegação num só lugar.</div>
+
+            <form class="search" id="homeSearch">
+                <input id="homeInput"
+                       placeholder="Pesquisar com DuckDuckGo..."
+                       autocomplete="off">
+                <button>Pesquisar</button>
+            </form>
+
+            <div class="shortcuts">
+                ${sites.map(site=>`
+                    <button class="shortcut"
+                        onclick="openSiteNewTab('${site[1]}')">
+                        ${site[0]}
+                    </button>
+                `).join("")}
+
+                <button class="shortcut" onclick="openAI()">🤖 IternetWorld AI</button>
+                <button class="shortcut download" onclick="baixarIternetWorld()">
+                    ⬇ Download IternetWorld
+                </button>
+            </div>
+
+            <div class="status" id="downloadStatus"></div>
+            <div class="subtitle">Abas · favoritos · histórico · tema · IA</div>
+        </section>
+    `;
+
+    document.getElementById("homeSearch").addEventListener("submit",event=>{
+        event.preventDefault();
+        const q = document.getElementById("homeInput").value.trim();
+        if(q) searchNewTab(q);
+    });
+}
+
+/* PESQUISA */
+document.getElementById("addressForm").addEventListener("submit",event=>{
+    event.preventDefault();
+
+    const value = document.getElementById("addressInput").value.trim();
+    if(!value) return;
+
+    if(/^https?:\/\//i.test(value) || /^[\w.-]+\.[a-z]{2,}/i.test(value)){
+        openSiteNewTab(/^https?:\/\//i.test(value) ? value : "https://"+value);
+    }else{
+        searchNewTab(value);
+    }
+});
+
+function searchNewTab(query){
+    tabs.push({title:query,url:"search:"+query});
+    active=tabs.length-1;
+    renderTabs();
+    renderSearch(query);
+}
+
+function renderSearch(query){
+    current().title=query;
+    document.getElementById("addressInput").value=query;
+
+    document.getElementById("page").innerHTML=`
+        <div class="site">
+            <div class="sitebar">🔎 DuckDuckGo · Resultados para: ${esc(query)}</div>
+            <iframe class="frame"
+                src="https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}">
+            </iframe>
+        </div>
+    `;
+
+    renderTabs();
+}
+
+/* SITES */
+function openSiteNewTab(url){
+    tabs.push({title:"A carregar...",url});
+    active=tabs.length-1;
+    renderTabs();
+    renderSite(url,true);
+}
+
+function renderSite(url,record){
+    let title;
+
+    try{
+        title = new URL(url).hostname.replace(/^www\./,"");
+    }catch{
+        title = url;
+    }
+
+    current().title=title;
+    document.getElementById("addressInput").value=url;
+
+    if(record){
+        history.unshift({
+            title,
+            url,
+            time:new Date().toLocaleString("pt-PT")
+        });
+
+        history=history.slice(0,300);
+        save();
+    }
+
+    renderTabs();
+
+    document.getElementById("page").innerHTML=`
+        <div class="site">
+            <div class="sitebar">🌐 ${esc(title)}</div>
+            <iframe class="frame"
+                src="${esc(url)}"
+                allow="fullscreen; autoplay; encrypted-media; picture-in-picture">
+            </iframe>
+        </div>
+    `;
+}
+
+/* BOTÕES */
+function goBack(){
+    alert("A navegação para trás será adicionada numa próxima atualização.");
+}
+
+function goForward(){
+    alert("A navegação para a frente será adicionada numa próxima atualização.");
+}
+
+function reloadPage(){
+    showTab();
+}
+
+/* DOWNLOAD */
+async function baixarIternetWorld(){
+    const status=document.getElementById("downloadStatus");
+
+    if(!ipcRenderer){
+        alert("Esta função só funciona na aplicação IternetWorld.");
+        return;
+    }
+
+    if(status) status.textContent="⏳ A descarregar para Transferências do Windows...";
+
+    try{
+        const resultado=await ipcRenderer.invoke("baixar-internetworld");
+
+        if(status){
+            status.textContent=resultado
+                ? "✅ Download concluído! A abrir Transferências..."
+                : "❌ Não foi possível fazer o download.";
+        }
+    }catch(error){
+        console.error(error);
+        if(status) status.textContent="❌ Erro ao fazer o download.";
+    }
+}
+
+/* FAVORITOS */
+function addFavorite(){
+    if(!current().url){
+        alert("Não há nenhuma página aberta.");
+        return;
+    }
+
+    if(current().url.startsWith("search:")){
+        alert("Uma pesquisa não pode ser adicionada aos favoritos.");
+        return;
+    }
+
+    if(favorites.some(item=>item.url===current().url)){
+        alert("Já está nos favoritos.");
+        return;
+    }
+
+    favorites.unshift({title:current().title,url:current().url});
+    save();
+    alert("Adicionado aos favoritos.");
+}
+
+function showFavorites(){
+    closeMenu();
+
+    let html="<h2>⭐ Favoritos</h2>";
+
+    if(!favorites.length){
+        html+="<p>Ainda não tens favoritos.</p>";
+    }else{
+        favorites.forEach((item,index)=>{
+            html+=`
+                <p>
+                    <b>${esc(item.title)}</b><br>
+                    <small>${esc(item.url)}</small><br>
+                    <button class="primary"
+                        onclick="openSiteNewTab('${esc(item.url)}');closeModal()">
+                        Abrir
+                    </button>
+                    <button class="close" onclick="removeFavorite(${index})">
+                        Apagar
+                    </button>
+                </p>
+            `;
+        });
+    }
+
+    html+=`<button class="close" onclick="closeModal()">Fechar</button>`;
+    openModal(html);
+}
+
+function removeFavorite(index){
+    favorites.splice(index,1);
+    save();
+    closeModal();
+    showFavorites();
+}
+
+/* HISTÓRICO */
+function showHistory(){
+    closeMenu();
+
+    let html="<h2>🕘 Histórico</h2>";
+
+    if(!history.length){
+        html+="<p>O histórico está vazio.</p>";
+    }else{
+        history.forEach(item=>{
+            html+=`
+                <p>
+                    <b>${esc(item.title)}</b><br>
+                    <small>${esc(item.time)}<br>${esc(item.url)}</small>
+                </p>
+            `;
+        });
+
+        html+=`
+            <button class="primary"
+                onclick="history=[];save();closeModal();showHistory()">
+                Limpar histórico
+            </button>
+        `;
+    }
+
+    html+=`<button class="close" onclick="closeModal()">Fechar</button>`;
+    openModal(html);
+}
+
+/* DOWNLOADS */
+function showDownloads(){
+    closeMenu();
+
+    openModal(`
+        <h2>⬇ Downloads</h2>
+        <p>O instalador será guardado diretamente na pasta Transferências do Windows.</p>
+        <button class="primary" onclick="closeModal();baixarIternetWorld()">
+            ⬇ Descarregar IternetWorld
+        </button>
+        <button class="close" onclick="abrirTransferencias()">
+            📁 Abrir Transferências
+        </button>
+        <button class="close" onclick="closeModal()">Fechar</button>
+    `);
+}
+
+async function abrirTransferencias(){
+    if(!ipcRenderer) return;
+
+    try{
+        await ipcRenderer.invoke("abrir-transferencias");
+    }catch(error){
+        console.error(error);
+    }
+}
+
+/* IA */
+function openAI(){
+    closeMenu();
+
+    openModal(`
+        <h2>🤖 IternetWorld AI</h2>
+        <p>Bem-vindo ao IternetWorld AI.</p>
+        <input id="aiInput" placeholder="Escreve uma pergunta...">
+        <button class="primary" onclick="askAI()">Perguntar</button>
+        <div id="aiAnswer"></div>
+        <button class="close" onclick="closeModal()">Fechar</button>
+    `);
+}
+
+function askAI(){
+    const input=document.getElementById("aiInput");
+    const question=input.value.trim();
+
+    if(!question) return;
+
+    document.getElementById("aiAnswer").innerHTML=`
+        <p><b>IternetWorld AI</b></p>
+        <p>Recebi a tua pergunta:</p>
+        <p><b>${esc(question)}</b></p>
+        <p>Esta versão do AI ainda funciona localmente.</p>
+    `;
+}
+
+/* MENU */
+function toggleMenu(){
+    const menu=document.getElementById("menu");
+    menu.style.display=menu.style.display==="block" ? "none" : "block";
+}
+
+function closeMenu(){
+    document.getElementById("menu").style.display="none";
+}
+
+/* TEMA */
+function toggleTheme(){
+    document.body.classList.toggle("light");
+
+    localStorage.setItem(
+        THEME_KEY,
+        document.body.classList.contains("light") ? "light" : "dark"
+    );
+
+    closeMenu();
+}
+
+if(localStorage.getItem(THEME_KEY)==="light"){
+    document.body.classList.add("light");
+}
+
+/* MODAL */
+function openModal(content){
+    document.getElementById("modal").innerHTML=content;
+    document.getElementById("overlay").style.display="flex";
+}
+
+function closeModal(){
+    document.getElementById("overlay").style.display="none";
+}
+
+/* LOGIN */
+function openLogin(){
+    const user=localStorage.getItem(CURRENT_KEY);
+
+    if(user){
+        openModal(`
+            <h2>👤 Conta</h2>
+            <p>Estás ligado como <b>${esc(user)}</b>.</p>
+            <button class="primary" onclick="logout()">Terminar sessão</button>
+            <button class="close" onclick="closeModal()">Fechar</button>
+        `);
+        return;
+    }
+
+    openModal(`
+        <h2>🔐 Entrar</h2>
+        <input id="loginUser" placeholder="Nome de utilizador">
+        <input id="loginPass" type="password" placeholder="Palavra-passe">
+        <button class="primary" onclick="login()">Entrar</button>
+        <button class="close" onclick="register()">Criar conta</button>
+        <button class="close" onclick="closeModal()">Fechar</button>
+    `);
+}
+
+function login(){
+    const user=document.getElementById("loginUser").value.trim();
+    const pass=document.getElementById("loginPass").value;
+
+    if(!user || !pass){
+        alert("Preenche os campos.");
+        return;
+    }
+
+    localStorage.setItem(CURRENT_KEY,user);
+    updateLogin();
+    closeModal();
+}
+
+function register(){
+    const user=document.getElementById("loginUser").value.trim();
+    const pass=document.getElementById("loginPass").value;
+
+    if(!user || !pass){
+        alert("Preenche os campos.");
+        return;
+    }
+
+    localStorage.setItem(CURRENT_KEY,user);
+    updateLogin();
+    closeModal();
+    alert("Conta criada.");
+}
+
+function logout(){
+    localStorage.removeItem(CURRENT_KEY);
+    updateLogin();
+    closeModal();
+}
+
+function updateLogin(){
+    const user=localStorage.getItem(CURRENT_KEY);
+
+    document.getElementById("loginButton").textContent=
+        user ? "👤 "+user : "Entrar";
+}
+
+/* INICIAR */
+updateLogin();
+createTab();
+</script>
+</body>
+</html>
