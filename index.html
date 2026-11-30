@@ -1,1951 +1,572 @@
+
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="theme-color" content="#101827">
 <title>IternetWorld</title>
 
 <style>
-*{
-    box-sizing:border-box;
+:root {
+  --bg:#101827;
+  --bar:#172235;
+  --panel:#1e2c42;
+  --text:#f4f7ff;
+  --muted:#aab8cc;
+  --accent:#00bfff;
+  --border:#30415b;
 }
-
-html,body{
-    margin:0;
-    width:100%;
-    height:100%;
-    font-family:Arial,Helvetica,sans-serif;
-    overflow:hidden;
+body.light {
+  --bg:#edf2f8;
+  --bar:#ffffff;
+  --panel:#ffffff;
+  --text:#172235;
+  --muted:#64748b;
+  --border:#d4deeb;
 }
+body.blue {--accent:#3987ff}
+body.green {--accent:#20c878}
+body.purple {--accent:#a66bff}
+body.red {--accent:#ff5555}
 
-/* =========================
-   TEMAS
-========================= */
-
-:root{
-    --fundo:#151515;
-    --barra:#1e1e1e;
-    --botao:#303030;
-    --texto:#ffffff;
-    --azul:#00bfff;
-    --pagina:#ffffff;
-    --textoPagina:#222222;
-    --cartao:#f4f4f4;
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  overflow:hidden;
 }
-
-body.claro{
-    --fundo:#eeeeee;
-    --barra:#f5f5f5;
-    --botao:#dddddd;
-    --texto:#111111;
-    --pagina:#ffffff;
-    --textoPagina:#222222;
-    --cartao:#f1f1f1;
+.browser {
+  height:100vh;
+  display:flex;
+  flex-direction:column;
 }
-
-body.verde{
-    --azul:#20d070;
+.tabs {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 10px 0;
+  background:#0b1220;
+  min-height:47px;
+  overflow-x:auto;
 }
-
-body.roxo{
-    --azul:#a855f7;
+.tab {
+  min-width:125px;
+  max-width:220px;
+  padding:12px;
+  border-radius:10px 10px 0 0;
+  background:#1b2940;
+  color:#fff;
+  cursor:pointer;
+  display:flex;
+  gap:9px;
+  align-items:center;
 }
-
-body.vermelho{
-    --azul:#ff4444;
+.tab.active {background:#34445f}
+.tab span:nth-child(2) {
+  flex:1;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
 }
-
-/* =========================
-   BROWSER
-========================= */
-
-.browser{
-    width:100%;
-    height:100vh;
-    display:flex;
-    flex-direction:column;
-    background:var(--fundo);
+.close {
+  cursor:pointer;
+  font-size:18px;
 }
-
-/* =========================
-   ABAS
-========================= */
-
-.tabs{
-    height:60px;
-    display:flex;
-    align-items:end;
-    padding:0 10px;
-    gap:5px;
-    background:#171717;
-    flex-shrink:0;
+.newtab {
+  border:0;
+  color:white;
+  background:transparent;
+  font-size:25px;
+  cursor:pointer;
 }
-
-.tab{
-    height:44px;
-    min-width:180px;
-    max-width:280px;
-    background:#292929;
-    color:#fff;
-    border-radius:12px 12px 0 0;
-    display:flex;
-    align-items:center;
-    padding:0 13px;
-    cursor:pointer;
-    gap:9px;
-    user-select:none;
+.toolbar {
+  background:var(--bar);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px;
 }
-
-.tab.active{
-    background:#3c3c3c;
+.logo {
+  color:var(--accent);
+  font-size:19px;
+  font-weight:bold;
+  white-space:nowrap;
+  margin-right:5px;
 }
-
-.tab-title{
-    flex:1;
-    overflow:hidden;
-    white-space:nowrap;
-    text-overflow:ellipsis;
+button {
+  cursor:pointer;
+  border:0;
 }
-
-.close-tab{
-    font-weight:bold;
-    font-size:17px;
+.toolbar button {
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 13px;
+  font-size:17px;
 }
-
-.new-tab{
-    color:#fff;
-    font-size:28px;
-    padding:0 12px 7px;
-    cursor:pointer;
+.toolbar button:hover {border-color:var(--accent)}
+#address {
+  flex:1;
+  min-width:60px;
+  padding:12px 18px;
+  border-radius:25px;
+  border:1px solid var(--border);
+  outline:none;
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
 }
-
-/* =========================
-   TOOLBAR
-========================= */
-
-.toolbar{
-    height:58px;
-    display:flex;
-    align-items:center;
-    gap:8px;
-    padding:8px 10px;
-    background:var(--barra);
-    flex-shrink:0;
+.pages {
+  flex:1;
+  min-height:0;
+  position:relative;
 }
-
-.logo{
-    color:var(--azul);
-    font-size:20px;
-    font-weight:bold;
-    white-space:nowrap;
-    margin-right:3px;
+.page {
+  position:absolute;
+  inset:0;
+  display:none;
+  overflow:auto;
 }
-
-.toolbar button{
-    border:0;
-    background:var(--botao);
-    color:var(--texto);
-    height:40px;
-    min-width:42px;
-    border-radius:11px;
-    font-size:18px;
-    cursor:pointer;
+.page.active {display:block}
+.home {
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:65px 20px 35px;
+  text-align:center;
 }
-
-.toolbar button:hover{
-    filter:brightness(1.2);
+.biglogo {
+  font-size:clamp(35px,6vw,58px);
+  font-weight:800;
+  color:var(--accent);
+  margin:15px 0;
 }
-
-.address{
-    flex:1;
-    height:40px;
-    border:none;
-    outline:none;
-    border-radius:22px;
-    background:#303030;
-    color:#fff;
-    padding:0 18px;
-    font-size:15px;
+.subtitle {
+  color:var(--muted);
+  font-size:16px;
 }
-
-.go{
-    padding:0 18px;
+.search {
+  width:min(680px,95%);
+  display:flex;
+  gap:8px;
+  padding:8px;
+  margin:28px 0;
+  border:1px solid var(--border);
+  border-radius:35px;
+  background:var(--panel);
 }
-
-/* =========================
-   PERSONALIZAÇÃO
-========================= */
-
-.custom-box{
-    position:relative;
+.search input {
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:17px;
+  padding:8px 15px;
 }
-
-.custom-menu{
-    display:none;
-    position:absolute;
-    right:0;
-    top:48px;
-    width:240px;
-    background:#252525;
-    border-radius:14px;
-    padding:15px;
-    box-shadow:0 10px 35px #0009;
-    z-index:99999;
+.search button {
+  background:var(--accent);
+  color:#071321;
+  font-size:20px;
+  border-radius:50%;
+  width:45px;
+  height:45px;
 }
-
-.custom-menu.show{
-    display:block;
+.shortcuts {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(100px,140px));
+  gap:14px;
+  margin:15px 0 35px;
 }
-
-.custom-menu h3{
-    margin:0 0 12px;
-    color:#fff;
+.shortcut {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:22px 10px;
+  cursor:pointer;
+  transition:.2s;
 }
-
-.custom-menu button{
-    width:100%;
-    margin:4px 0;
-    height:38px;
-    text-align:left;
-    padding-left:12px;
+.shortcut:hover {
+  transform:translateY(-4px);
+  border-color:var(--accent);
 }
-
-/* =========================
-   PÁGINAS
-========================= */
-
-.pages{
-    flex:1;
-    position:relative;
-    background:var(--pagina);
-    min-height:0;
+.shortcut .emoji {
+  font-size:30px;
+  display:block;
+  margin-bottom:10px;
 }
-
-.page{
-    position:absolute;
-    inset:0;
-    display:none;
-    background:var(--pagina);
-    overflow:hidden;
+.download {
+  display:inline-block;
+  background:var(--accent);
+  color:#071321;
+  text-decoration:none;
+  padding:16px 25px;
+  border-radius:13px;
+  font-weight:bold;
+  font-size:16px;
+  transition:.2s;
 }
-
-.page.active{
-    display:block;
+.download:hover {filter:brightness(1.12);transform:scale(1.02)}
+.version {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:12px;
 }
-
-/* =========================
-   HOME
-========================= */
-
-.home{
-    width:100%;
-    height:100%;
-    overflow:auto;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding-top:70px;
-    background:var(--pagina);
-    color:var(--textoPagina);
+.footer {
+  margin-top:auto;
+  padding-top:45px;
+  color:var(--muted);
+  font-size:12px;
 }
-
-.home h1{
-    font-size:46px;
-    margin:10px;
-    color:var(--azul);
+.webpage {
+  width:100%;
+  height:100%;
+  border:0;
+  background:white;
 }
-
-.home p{
-    color:#666;
+.notice {
+  max-width:650px;
+  margin:30px auto;
+  padding:25px;
+  text-align:center;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
 }
-
-.search-box{
-    width:min(720px,85%);
-    height:55px;
-    border:2px solid #ddd;
-    border-radius:30px;
-    display:flex;
-    align-items:center;
-    padding:5px 8px 5px 20px;
-    margin-top:20px;
-    background:white;
+.notice a {color:var(--accent)}
+.menu {
+  position:relative;
 }
-
-.search-box input{
-    flex:1;
-    height:100%;
-    border:none;
-    outline:none;
-    font-size:18px;
-    color:#222;
+.menu-content {
+  display:none;
+  position:absolute;
+  z-index:20;
+  right:0;
+  top:48px;
+  width:190px;
+  padding:10px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  box-shadow:0 10px 30px #0005;
 }
-
-.search-box button{
-    height:43px;
-    width:43px;
-    border:none;
-    border-radius:50%;
-    background:var(--azul);
-    color:white;
-    font-size:20px;
-    cursor:pointer;
+.menu-content.show {display:block}
+.menu-content button {
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:11px;
+  margin:3px 0;
+  border-radius:8px;
+  background:var(--bg);
+  color:var(--text);
 }
-
-.shortcuts{
-    display:flex;
-    gap:15px;
-    margin-top:35px;
-    flex-wrap:wrap;
-    justify-content:center;
+@media(max-width:600px) {
+  .logo {font-size:0}
+  .logo:after {content:"🌐";font-size:22px}
+  .toolbar {gap:4px;padding:7px}
+  .toolbar button {padding:9px}
+  .shortcuts {grid-template-columns:repeat(2,120px)}
+  .home {padding-top:35px}
 }
-
-.shortcut{
-    width:140px;
-    padding:18px;
-    border-radius:14px;
-    background:var(--cartao);
-    text-align:center;
-    cursor:pointer;
-    color:#222;
-    font-size:16px;
-}
-
-.shortcut:hover{
-    transform:translateY(-2px);
-    background:#ddd;
-}
-
-/* =========================
-   RESULTADOS
-========================= */
-
-.search-page{
-    width:100%;
-    height:100%;
-    overflow:auto;
-    background:white;
-    color:#222;
-}
-
-.search-header{
-    position:sticky;
-    top:0;
-    z-index:20;
-    background:white;
-    border-bottom:1px solid #ddd;
-    padding:22px 7%;
-}
-
-.search-bar{
-    width:min(800px,100%);
-    height:52px;
-    border:1px solid #ccc;
-    border-radius:28px;
-    display:flex;
-    align-items:center;
-    overflow:hidden;
-    margin:auto;
-}
-
-.search-bar input{
-    flex:1;
-    height:100%;
-    border:0;
-    outline:0;
-    padding:0 20px;
-    font-size:17px;
-}
-
-.search-bar button{
-    width:55px;
-    height:100%;
-    border:0;
-    background:var(--azul);
-    color:white;
-    font-size:21px;
-    cursor:pointer;
-}
-
-.results-container{
-    width:min(900px,88%);
-    margin:0 auto;
-    padding:20px 0 60px;
-}
-
-.results-info{
-    color:#555;
-    padding:5px 0 15px;
-    border-bottom:1px solid #ddd;
-}
-
-.result{
-    padding:22px 8px;
-    border-bottom:1px solid #eee;
-}
-
-.result:hover{
-    background:#fafafa;
-}
-
-.result h2{
-    margin:0 0 7px;
-    font-size:20px;
-    font-weight:500;
-}
-
-.result h2 a{
-    color:#0758c9;
-    text-decoration:none;
-}
-
-.result h2 a:hover{
-    text-decoration:underline;
-}
-
-.result-url{
-    color:#16833b;
-    font-size:14px;
-    margin-bottom:7px;
-    word-break:break-all;
-}
-
-.result-description{
-    color:#444;
-    line-height:1.5;
-}
-
-.no-results{
-    margin:70px auto;
-    max-width:700px;
-    padding:45px;
-    background:#f4f4f4;
-    border-radius:18px;
-    text-align:center;
-}
-
-.no-results h2{
-    color:#e33;
-}
-
-/* =========================
-   WEBVIEW
-========================= */
-
-.webview-container{
-    position:absolute;
-    inset:0;
-    background:white;
-}
-
-webview,
-.webview-container iframe{
-    width:100%;
-    height:100%;
-    border:0;
-}
-
-/* =========================
-   LOADING
-========================= */
-
-.loading{
-    padding:45px;
-    text-align:center;
-    color:#555;
-    font-size:18px;
-}
-
-/* =========================
-   DARK SEARCH
-========================= */
-
-body:not(.claro) .search-page{
-    background:#fff;
-}
-
 </style>
 </head>
 
 <body>
-
 <div class="browser">
 
-    <!-- =====================
-         ABAS
-    ====================== -->
+  <div class="tabs" id="tabs"></div>
 
-    <div class="tabs" id="tabs"></div>
+  <div class="toolbar">
+    <div class="logo">🌐 IternetWorld</div>
+    <button onclick="back()" title="Voltar">←</button>
+    <button onclick="forward()" title="Avançar">→</button>
+    <button onclick="home()" title="Início">🏠</button>
+    <button onclick="reload()" title="Atualizar">↻</button>
 
+    <input id="address"
+      placeholder="Pesquisar ou escrever endereço..."
+      onkeydown="if(event.key==='Enter') navigate()">
 
-    <!-- =====================
-         BARRA
-    ====================== -->
+    <button onclick="navigate()">Ir</button>
 
-    <div class="toolbar">
-
-        <div class="logo">
-            🌐 IternetWorld
-        </div>
-
-        <button onclick="goBack()" title="Voltar">
-            ←
-        </button>
-
-        <button onclick="goForward()" title="Avançar">
-            →
-        </button>
-
-        <button onclick="goHome()" title="Página inicial">
-            🏠
-        </button>
-
-        <button onclick="reloadPage()" title="Atualizar">
-            ↻
-        </button>
-
-        <input
-            id="address"
-            class="address"
-            type="text"
-            placeholder="Pesquisar ou escrever um endereço"
-            onkeydown="addressKey(event)"
-        >
-
-        <button class="go" onclick="goAddress()">
-            Ir
-        </button>
-
-        <div class="custom-box">
-
-            <button
-                onclick="toggleCustomization()"
-                title="Personalizar"
-            >
-                🎨
-            </button>
-
-            <div
-                class="custom-menu"
-                id="customMenu"
-            >
-
-                <h3>🎨 Personalizar</h3>
-
-                <button onclick="setTheme('escuro')">
-                    🌙 Modo escuro
-                </button>
-
-                <button onclick="setTheme('claro')">
-                    ☀️ Modo claro
-                </button>
-
-                <button onclick="setTheme('azul')">
-                    🔵 Azul
-                </button>
-
-                <button onclick="setTheme('verde')">
-                    🟢 Verde
-                </button>
-
-                <button onclick="setTheme('roxo')">
-                    🟣 Roxo
-                </button>
-
-                <button onclick="setTheme('vermelho')">
-                    🔴 Vermelho
-                </button>
-
-            </div>
-
-        </div>
-
+    <div class="menu">
+      <button onclick="toggleMenu()">🎨</button>
+      <div class="menu-content" id="themeMenu">
+        <button onclick="theme('dark')">🌙 Escuro</button>
+        <button onclick="theme('light')">☀️ Claro</button>
+        <button onclick="theme('blue')">🔵 Azul</button>
+        <button onclick="theme('green')">🟢 Verde</button>
+        <button onclick="theme('purple')">🟣 Roxo</button>
+        <button onclick="theme('red')">🔴 Vermelho</button>
+      </div>
     </div>
+  </div>
 
-
-    <!-- =====================
-         PÁGINAS
-    ====================== -->
-
-    <div
-        class="pages"
-        id="pages"
-    ></div>
-
+  <div class="pages" id="pages"></div>
 </div>
 
-
 <script>
+const DOWNLOAD_URL =
+"https://github.com/JogosWorld/InternetWorld/releases/download/v1.0.0/IternetWorld.Setup.1.0.0.exe";
 
-/* ==================================================
-   IPC ELECTRON
-================================================== */
+let tabs=[];
+let active=0;
+let nextId=0;
 
-// GitHub Pages: código web, sem Electron.
+function createTab() {
+  const id=++nextId;
+  tabs.push({
+    id,
+    title:"Nova aba",
+    url:"",
+    history:[],
+    index:-1
+  });
+  active=id;
+  render();
+}
 
+function current() {
+  return tabs.find(t=>t.id===active);
+}
 
-/* ==================================================
-   VARIÁVEIS
-================================================== */
+function render() {
+  const tabBar=document.getElementById("tabs");
+  tabBar.innerHTML="";
 
-let tabs = [];
-let activeTab = null;
-let tabCounter = 0;
+  tabs.forEach(t=>{
+    const el=document.createElement("div");
+    el.className="tab "+(t.id===active?"active":"");
 
+    const title=document.createElement("span");
+    title.textContent="🌐";
+    const name=document.createElement("span");
+    name.textContent=t.title;
+    const close=document.createElement("span");
+    close.className="close";
+    close.textContent="×";
 
-/* ==================================================
-   CRIAR ABA
-================================================== */
-
-function createTab(title = "Nova aba", url = "") {
-
-    tabCounter++;
-
-    const id = "tab-" + tabCounter;
-
-    const tab = {
-
-        id,
-
-        title,
-
-        url,
-
-        history: [],
-
-        historyIndex: -1
-
+    close.onclick=e=>{
+      e.stopPropagation();
+      closeTab(t.id);
     };
 
-    tabs.push(tab);
+    el.append(title,name,close);
+    el.onclick=()=>switchTab(t.id);
+    tabBar.appendChild(el);
+  });
 
-    activeTab = id;
+  const plus=document.createElement("button");
+  plus.className="newtab";
+  plus.textContent="+";
+  plus.onclick=createTab;
+  tabBar.appendChild(plus);
 
-    renderTabs();
-    renderPages();
+  const pages=document.getElementById("pages");
+  pages.innerHTML="";
 
-    updateAddress();
+  tabs.forEach(t=>{
+    const page=document.createElement("div");
+    page.className="page "+(t.id===active?"active":"");
+    page.id="page-"+t.id;
+    pages.appendChild(page);
+    if(t.url) showPage(t);
+    else showHome(t);
+  });
 
-    if (url) {
-
-        loadUrl(url, true);
-
-    }
-
+  document.getElementById("address").value=
+    current()?.url || "";
 }
 
-
-/* ==================================================
-   OBTER ABA ATIVA
-================================================== */
-
-function getActiveTab() {
-
-    return tabs.find(
-        tab => tab.id === activeTab
-    );
-
+function switchTab(id) {
+  active=id;
+  render();
 }
 
-
-/* ==================================================
-   ABAS
-================================================== */
-
-function renderTabs() {
-
-    const tabsElement =
-        document.getElementById("tabs");
-
-    tabsElement.innerHTML = "";
-
-    tabs.forEach(tab => {
-
-        const div =
-            document.createElement("div");
-
-        div.className =
-            "tab " +
-            (tab.id === activeTab
-                ? "active"
-                : "");
-
-        div.innerHTML = `
-            <span>🌐</span>
-            <span class="tab-title">
-                ${escapeHtml(tab.title)}
-            </span>
-            <span
-                class="close-tab"
-                onclick="closeTab(event,'${tab.id}')"
-            >
-                ×
-            </span>
-        `;
-
-        div.onclick = function(event) {
-
-            if (
-                !event.target.classList.contains(
-                    "close-tab"
-                )
-            ) {
-
-                activateTab(tab.id);
-
-            }
-
-        };
-
-        tabsElement.appendChild(div);
-
-    });
-
-
-    const plus =
-        document.createElement("div");
-
-    plus.className = "new-tab";
-
-    plus.textContent = "+";
-
-    plus.title = "Nova aba";
-
-    plus.onclick = () => createTab();
-
-    tabsElement.appendChild(plus);
-
+function closeTab(id) {
+  tabs=tabs.filter(t=>t.id!==id);
+  if(!tabs.length) {
+    createTab();
+    return;
+  }
+  if(active===id) active=tabs[tabs.length-1].id;
+  render();
 }
 
+function showHome(t) {
+  const page=document.getElementById("page-"+t.id);
+  if(!page)return;
 
-/* ==================================================
-   PÁGINAS
-================================================== */
+  page.innerHTML=`
+    <div class="home">
+      <div class="biglogo">🌐 IternetWorld</div>
+      <div class="subtitle">Pesquise na Internet com o DuckDuckGo</div>
 
-function renderPages() {
+      <div class="search">
+        <input id="search-${t.id}"
+          placeholder="Pesquisar na Internet..."
+          onkeydown="if(event.key==='Enter') searchHome(${t.id})">
+        <button onclick="searchHome(${t.id})">🔍</button>
+      </div>
 
-    const pages =
-        document.getElementById("pages");
-
-    pages.innerHTML = "";
-
-    tabs.forEach(tab => {
-
-        const page =
-            document.createElement("div");
-
-        page.className =
-            "page " +
-            (tab.id === activeTab
-                ? "active"
-                : "");
-
-        page.id =
-            "page-" + tab.id;
-
-        page.innerHTML = createHomeHTML(tab.id);
-
-        pages.appendChild(page);
-
-    });
-
-}
-
-
-/* ==================================================
-   HOME HTML
-================================================== */
-
-function createHomeHTML(id) {
-
-    return `
-
-        <div class="home">
-
-            <h1>🌐 IternetWorld</h1>
-
-            <p>
-                Pesquise na Internet com o DuckDuckGo
-            </p>
-
-            <div class="search-box">
-
-                <input
-                    id="search-${id}"
-                    type="text"
-                    placeholder="Pesquisar na Internet..."
-                    onkeydown="searchKey(event)"
-                >
-
-                <button
-                    onclick="searchFromHome()"
-                >
-                    🔍
-                </button>
-
-            </div>
-
-
-            <div class="shortcuts">
-
-                <div
-                    class="shortcut"
-                    onclick="searchText('YouTube')"
-                >
-                    ▶️<br>
-                    YouTube
-                </div>
-
-                <div
-                    class="shortcut"
-                    onclick="searchText('Minecraft')"
-                >
-                    ⛏️<br>
-                    Minecraft
-                </div>
-
-                <div
-                    class="shortcut"
-                    onclick="searchText('Google')"
-                >
-                    🔎<br>
-                    Google
-                </div>
-
-                <div
-                    class="shortcut"
-                    onclick="searchText('Notícias')"
-                >
-                    📰<br>
-                    Notícias
-                </div>
-
-            </div>
-
-            <a
-                class="download-app"
-                href="https://github.com/JogosWorld/InternetWorld/releases/tag/v1.0.0"
-                target="_blank"
-                rel="noopener"
-            >
-                ⬇️ Download IternetWorld para Windows
-            </a>
-
-            <div class="download-info">
-                Versão 1.0.0 · Windows
-            </div>
-
+      <div class="shortcuts">
+        <div class="shortcut" onclick="openSite('https://www.youtube.com/')">
+          <span class="emoji">▶️</span>YouTube
         </div>
-
-    `;
-
-}
-
-
-/* ==================================================
-   ATIVAR ABA
-================================================== */
-
-function activateTab(id) {
-
-    activeTab = id;
-
-    renderTabs();
-
-    renderPages();
-
-    updateAddress();
-
-    const tab = getActiveTab();
-
-    if (tab && tab.url) {
-
-        showCurrentTab();
-
-    }
-
-    setTimeout(() => {
-
-        const input =
-            document.getElementById(
-                "search-" + id
-            );
-
-        if (input) {
-
-            input.focus();
-
-        }
-
-    }, 50);
-
-}
-
-
-/* ==================================================
-   FECHAR ABA
-================================================== */
-
-function closeTab(event, id) {
-
-    event.stopPropagation();
-
-    const index =
-        tabs.findIndex(
-            tab => tab.id === id
-        );
-
-    tabs =
-        tabs.filter(
-            tab => tab.id !== id
-        );
-
-    if (tabs.length === 0) {
-
-        createTab();
-
-        return;
-
-    }
-
-    if (activeTab === id) {
-
-        const newIndex =
-            Math.max(
-                0,
-                index - 1
-            );
-
-        activeTab =
-            tabs[newIndex].id;
-
-    }
-
-    renderTabs();
-    renderPages();
-
-    updateAddress();
-
-}
-
-
-/* ==================================================
-   PESQUISA
-================================================== */
-
-function searchKey(event) {
-
-    if (event.key === "Enter") {
-
-        event.preventDefault();
-
-        searchText(
-            event.target.value
-        );
-
-    }
-
-}
-
-
-function searchFromHome() {
-
-    const input =
-        document.getElementById(
-            "search-" + activeTab
-        );
-
-    if (input) {
-
-        searchText(input.value);
-
-    }
-
-}
-
-
-async function searchText(text) {
-
-    text = String(text).trim();
-
-    if (!text) return;
-
-
-    const tab =
-        getActiveTab();
-
-    if (!tab) return;
-
-
-    tab.title =
-        "DuckDuckGo: " + text;
-
-    tab.url =
-        "https://duckduckgo.com/?q=" +
-        encodeURIComponent(text);
-
-    tab.history =
-        tab.history.slice(
-            0,
-            tab.historyIndex + 1
-        );
-
-    tab.history.push(tab.url);
-
-    tab.historyIndex++;
-
-
-    renderTabs();
-
-    updateAddress();
-
-
-    await showDuckResults(text);
-
-}
-
-
-/* ==================================================
-   MOSTRAR RESULTADOS DUCKDUCKGO
-================================================== */
-
-async function showDuckResults(text) {
-
-    const tab = getActiveTab();
-    if (!tab) return;
-
-    const page = document.getElementById("page-" + tab.id);
-    if (!page) return;
-
-    const q = encodeURIComponent(text);
-
-    page.innerHTML = `
-        <div class="search-page">
-            <div class="search-header">
-                <div class="search-bar">
-                    <input
-                        id="result-search"
-                        value="${escapeAttribute(text)}"
-                        onkeydown="resultSearchKey(event)"
-                    >
-                    <button onclick="searchResultPage()">🔍</button>
-                </div>
-            </div>
-
-            <div class="results-container">
-                <div class="web-search-card">
-                    <div class="web-search-icon">🦆</div>
-                    <h2>Pesquisar no DuckDuckGo</h2>
-                    <p>
-                        Os resultados do DuckDuckGo não podem ser incorporados
-                        diretamente nesta página do GitHub Pages.
-                    </p>
-                    <a
-                        class="duck-button"
-                        href="https://duckduckgo.com/?q=${q}"
-                        target="_blank"
-                        rel="noopener"
-                    >
-                        🔎 Abrir resultados no DuckDuckGo
-                    </a>
-                </div>
-            </div>
+        <div class="shortcut" onclick="searchText('Minecraft')">
+          <span class="emoji">⛏️</span>Minecraft
         </div>
-    `;
-}
-
-
-/* ==================================================
-   RESULTADOS
-================================================== */
-
-function renderResults(resultados) {
-
-    const container =
-        document.getElementById(
-            "results-container"
-        );
-
-    if (!container) return;
-
-
-    container.innerHTML = `
-
-        <div class="results-info">
-            🦆 Resultados pesquisados pelo
-            <strong>DuckDuckGo</strong>
+        <div class="shortcut" onclick="openSite('https://www.google.com/')">
+          <span class="emoji">🔎</span>Google
         </div>
-
-    `;
-
-
-    resultados.forEach(resultado => {
-
-        const div =
-            document.createElement("div");
-
-        div.className = "result";
-
-
-        const titulo =
-            escapeHtml(
-                resultado.titulo ||
-                "Resultado"
-            );
-
-        const url =
-            escapeAttribute(
-                resultado.url || ""
-            );
-
-        const descricao =
-            escapeHtml(
-                resultado.descricao ||
-                "Sem descrição disponível."
-            );
-
-
-        div.innerHTML = `
-
-            <h2>
-
-                <a
-                    href="#"
-                    onclick="openResult(event, '${url}')"
-                >
-                    ${titulo}
-                </a>
-
-            </h2>
-
-            <div class="result-url">
-                ${escapeHtml(
-                    resultado.url || ""
-                )}
-            </div>
-
-            <div class="result-description">
-                ${descricao}
-            </div>
-
-        `;
-
-
-        container.appendChild(div);
-
-    });
-
-}
-
-
-/* ==================================================
-   ABRIR RESULTADO DENTRO DA ABA
-================================================== */
-
-function openResult(event, url) {
-
-    event.preventDefault();
-
-    if (!url) return;
-
-    const tab =
-        getActiveTab();
-
-    if (!tab) return;
-
-
-    tab.url = url;
-
-    tab.title =
-        getTitleFromUrl(url);
-
-
-    tab.history =
-        tab.history.slice(
-            0,
-            tab.historyIndex + 1
-        );
-
-    tab.history.push(url);
-
-    tab.historyIndex++;
-
-
-    renderTabs();
-
-    updateAddress();
-
-
-    showWebview(url);
-
-}
-
-
-/* ==================================================
-   WEBVIEW
-================================================== */
-
-function showWebview(url) {
-
-    const tab = getActiveTab();
-    if (!tab) return;
-
-    const page = document.getElementById("page-" + tab.id);
-    if (!page) return;
-
-    page.innerHTML = `
-        <div class="webview-container">
-            <iframe
-                src="${escapeAttribute(url)}"
-                title="IternetWorld"
-                allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
-            ></iframe>
+        <div class="shortcut" onclick="openSite('https://news.google.com/')">
+          <span class="emoji">📰</span>Notícias
         </div>
-    `;
+      </div>
+
+      <a class="download" href="${DOWNLOAD_URL}">
+        ⬇️ Download IternetWorld para Windows
+      </a>
+
+      <div class="version">Versão 1.0.0 · Windows</div>
+
+      <div class="footer">
+        IternetWorld · O teu navegador
+      </div>
+    </div>
+  `;
 }
 
-
-/* ==================================================
-   FALLBACK DUCKDUCKGO
-================================================== */
-
-function showDuckWebview(text) {
-    showDuckResults(text);
+function searchHome(id) {
+  const input=document.getElementById("search-"+id);
+  if(input) searchText(input.value);
 }
 
-
-/* ==================================================
-   PESQUISA DENTRO DOS RESULTADOS
-================================================== */
-
-function resultSearchKey(event) {
-
-    if (event.key === "Enter") {
-
-        searchResultPage();
-
-    }
-
+function searchText(text) {
+  text=text.trim();
+  if(!text)return;
+  openSite("https://duckduckgo.com/?q="+encodeURIComponent(text));
 }
 
-
-function searchResultPage() {
-
-    const input =
-        document.getElementById(
-            "result-search"
-        );
-
-    if (input) {
-
-        searchText(
-            input.value
-        );
-
-    }
-
+function openSite(url) {
+  const t=current();
+  if(!t)return;
+  t.history=t.history.slice(0,t.index+1);
+  t.history.push(url);
+  t.index++;
+  t.url=url;
+  try {
+    t.title=new URL(url).hostname.replace("www.","");
+  } catch {
+    t.title="Página";
+  }
+  render();
 }
 
+function showPage(t) {
+  const page=document.getElementById("page-"+t.id);
+  if(!page)return;
 
-/* ==================================================
-   ENDEREÇO
-================================================== */
+  const url=t.url;
+  page.innerHTML="";
 
-function addressKey(event) {
-
-    if (event.key === "Enter") {
-
-        goAddress();
-
-    }
-
+  const iframe=document.createElement("iframe");
+  iframe.className="webpage";
+  iframe.src=url;
+  iframe.title="IternetWorld";
+  iframe.referrerPolicy="no-referrer-when-downgrade";
+  page.appendChild(iframe);
 }
 
+function navigate() {
+  let value=document.getElementById("address").value.trim();
+  if(!value)return;
 
-function goAddress() {
-
-    const input =
-        document.getElementById(
-            "address"
-        );
-
-    let value =
-        input.value.trim();
-
-    if (!value) return;
-
-
-    /*
-       URL completa
-    */
-
-    if (
-        value.startsWith("http://") ||
-        value.startsWith("https://")
-    ) {
-
-        const tab =
-            getActiveTab();
-
-        tab.url = value;
-
-        tab.title =
-            getTitleFromUrl(value);
-
-        tab.history =
-            tab.history.slice(
-                0,
-                tab.historyIndex + 1
-            );
-
-        tab.history.push(value);
-
-        tab.historyIndex++;
-
-
-        renderTabs();
-
-        showWebview(value);
-
-        return;
-
-    }
-
-
-    /*
-       YouTube
-    */
-
-    if (
-        value.toLowerCase() ===
-        "youtube"
-        ||
-        value.toLowerCase() ===
-        "youtube.com"
-    ) {
-
-        goAddressUrl(
-            "https://www.youtube.com/"
-        );
-
-        return;
-
-    }
-
-
-    /*
-       Caso contrário pesquisa
-    */
-
+  if(!value.includes(".") || value.includes(" ")) {
     searchText(value);
+    return;
+  }
 
+  if(!/^https?:\/\//i.test(value)) {
+    value="https://"+value;
+  }
+  openSite(value);
 }
 
-
-/* ==================================================
-   ABRIR URL
-================================================== */
-
-function goAddressUrl(url) {
-
-    const tab =
-        getActiveTab();
-
-    if (!tab) return;
-
-
-    tab.url = url;
-
-    tab.title =
-        getTitleFromUrl(url);
-
-
-    tab.history =
-        tab.history.slice(
-            0,
-            tab.historyIndex + 1
-        );
-
-    tab.history.push(url);
-
-    tab.historyIndex++;
-
-
-    renderTabs();
-
-    updateAddress();
-
-    showWebview(url);
-
+function home() {
+  const t=current();
+  if(!t)return;
+  t.url="";
+  t.title="Nova aba";
+  render();
 }
 
-
-/* ==================================================
-   LOAD URL
-================================================== */
-
-function loadUrl(url, addHistory = true) {
-
-    const tab =
-        getActiveTab();
-
-    if (!tab) return;
-
-
-    tab.url = url;
-
-    tab.title =
-        getTitleFromUrl(url);
-
-
-    if (addHistory) {
-
-        tab.history =
-            tab.history.slice(
-                0,
-                tab.historyIndex + 1
-            );
-
-        tab.history.push(url);
-
-        tab.historyIndex++;
-
-    }
-
-
-    renderTabs();
-
-    updateAddress();
-
-
-    if (
-        url.includes(
-            "duckduckgo.com"
-        )
-    ) {
-
-        const pesquisa =
-            getSearchFromUrl(url);
-
-        if (pesquisa) {
-
-            showDuckResults(
-                pesquisa
-            );
-
-            return;
-
-        }
-
-    }
-
-
-    showWebview(url);
-
+function back() {
+  const t=current();
+  if(!t || t.index<=0)return;
+  t.index--;
+  t.url=t.history[t.index];
+  render();
 }
 
-
-/* ==================================================
-   MOSTRAR ABA ATUAL
-================================================== */
-
-function showCurrentTab() {
-
-    const tab =
-        getActiveTab();
-
-    if (!tab) return;
-
-
-    if (
-        tab.url &&
-        tab.url.includes(
-            "duckduckgo.com"
-        )
-    ) {
-
-        const pesquisa =
-            getSearchFromUrl(
-                tab.url
-            );
-
-        if (pesquisa) {
-
-            showDuckResults(
-                pesquisa
-            );
-
-            return;
-
-        }
-
-    }
-
-
-    if (tab.url) {
-
-        showWebview(
-            tab.url
-        );
-
-    } else {
-
-        renderPages();
-
-    }
-
+function forward() {
+  const t=current();
+  if(!t || t.index>=t.history.length-1)return;
+  t.index++;
+  t.url=t.history[t.index];
+  render();
 }
 
-
-/* ==================================================
-   EXTRAIR PESQUISA DO URL
-================================================== */
-
-function getSearchFromUrl(url) {
-
-    try {
-
-        const u =
-            new URL(url);
-
-        return (
-            u.searchParams.get("q") ||
-            ""
-        );
-
-    } catch {
-
-        return "";
-
-    }
-
+function reload() {
+  const t=current();
+  if(!t)return;
+  if(t.url) render();
 }
 
-
-/* ==================================================
-   HOME
-================================================== */
-
-function goHome() {
-
-    const tab =
-        getActiveTab();
-
-    if (!tab) return;
-
-
-    tab.url = "";
-
-    tab.title =
-        "Nova aba";
-
-
-    renderTabs();
-
-    renderPages();
-
-    updateAddress();
-
+function toggleMenu() {
+  document.getElementById("themeMenu").classList.toggle("show");
 }
 
+function theme(value) {
+  document.body.classList.remove(
+    "light","blue","green","purple","red"
+  );
 
-/* ==================================================
-   VOLTAR
-================================================== */
+  if(value!=="dark") {
+    document.body.classList.add(value);
+  }
 
-function goBack() {
-
-    const tab =
-        getActiveTab();
-
-    if (
-        !tab ||
-        tab.historyIndex <= 0
-    ) return;
-
-
-    tab.historyIndex--;
-
-    const url =
-        tab.history[
-            tab.historyIndex
-        ];
-
-
-    tab.url = url;
-
-    tab.title =
-        getTitleFromUrl(url);
-
-
-    renderTabs();
-
-    updateAddress();
-
-    showCurrentTab();
-
+  localStorage.setItem("iw-theme",value);
+  document.getElementById("themeMenu").classList.remove("show");
 }
 
-
-/* ==================================================
-   AVANÇAR
-================================================== */
-
-function goForward() {
-
-    const tab =
-        getActiveTab();
-
-    if (
-        !tab ||
-        tab.historyIndex >=
-        tab.history.length - 1
-    ) return;
-
-
-    tab.historyIndex++;
-
-    const url =
-        tab.history[
-            tab.historyIndex
-        ];
-
-
-    tab.url = url;
-
-    tab.title =
-        getTitleFromUrl(url);
-
-
-    renderTabs();
-
-    updateAddress();
-
-    showCurrentTab();
-
-}
-
-
-/* ==================================================
-   ATUALIZAR
-================================================== */
-
-function reloadPage() {
-
-    const tab =
-        getActiveTab();
-
-    if (!tab) return;
-
-
-    if (
-        tab.url &&
-        tab.url.includes(
-            "duckduckgo.com"
-        )
-    ) {
-
-        const pesquisa =
-            getSearchFromUrl(
-                tab.url
-            );
-
-        if (pesquisa) {
-
-            showDuckResults(
-                pesquisa
-            );
-
-            return;
-
-        }
-
-    }
-
-
-    if (tab.url) {
-
-        showWebview(
-            tab.url
-        );
-
-    }
-
-}
-
-
-/* ==================================================
-   ATUALIZAR BARRA
-================================================== */
-
-function updateAddress() {
-
-    const input =
-        document.getElementById(
-            "address"
-        );
-
-    const tab =
-        getActiveTab();
-
-    if (!input) return;
-
-    input.value =
-        tab && tab.url
-            ? tab.url
-            : "IternetWorld://";
-
-}
-
-
-/* ==================================================
-   PERSONALIZAÇÃO
-================================================== */
-
-function toggleCustomization() {
-
-    document
-        .getElementById(
-            "customMenu"
-        )
-        .classList.toggle(
-            "show"
-        );
-
-}
-
-
-function setTheme(theme) {
-
-    document.body.classList.remove(
-        "claro",
-        "verde",
-        "roxo",
-        "vermelho"
-    );
-
-
-    if (theme === "claro") {
-
-        document.body.classList.add(
-            "claro"
-        );
-
-    }
-
-
-    if (theme === "verde") {
-
-        document.body.classList.add(
-            "verde"
-        );
-
-    }
-
-
-    if (theme === "roxo") {
-
-        document.body.classList.add(
-            "roxo"
-        );
-
-    }
-
-
-    if (theme === "vermelho") {
-
-        document.body.classList.add(
-            "vermelho"
-        );
-
-    }
-
-
-    localStorage.setItem(
-        "IternetWorldTheme",
-        theme
-    );
-
-}
-
-
-/* ==================================================
-   FECHAR MENU
-================================================== */
-
-document.addEventListener(
-    "click",
-    function(event) {
-
-        const box =
-            document.querySelector(
-                ".custom-box"
-            );
-
-        if (
-            box &&
-            !box.contains(
-                event.target
-            )
-        ) {
-
-            document
-                .getElementById(
-                    "customMenu"
-                )
-                .classList.remove(
-                    "show"
-                );
-
-        }
-
-    }
-);
-
-
-/* ==================================================
-   CTRL + L
-================================================== */
-
-document.addEventListener(
-    "keydown",
-    function(event) {
-
-        if (
-            event.ctrlKey &&
-            event.key.toLowerCase() === "l"
-        ) {
-
-            event.preventDefault();
-
-            const address =
-                document.getElementById(
-                    "address"
-                );
-
-            address.focus();
-
-            address.select();
-
-        }
-
-    }
-);
-
-
-/* ==================================================
-   SEGURANÇA
-================================================== */
-
-function escapeHtml(text) {
-
-    return String(text)
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-        .replace(
-            /</g,
-            "&lt;"
-        )
-        .replace(
-            />/g,
-            "&gt;"
-        )
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-        .replace(
-            /'/g,
-            "&#039;"
-        );
-
-}
-
-
-function escapeAttribute(text) {
-
-    return escapeHtml(text);
-
-}
-
-
-/* ==================================================
-   TÍTULO
-================================================== */
-
-function getTitleFromUrl(url) {
-
-    try {
-
-        const u =
-            new URL(url);
-
-        if (
-            u.hostname.includes(
-                "duckduckgo"
-            )
-        ) {
-
-            return "DuckDuckGo";
-
-        }
-
-
-        if (
-            u.hostname.includes(
-                "youtube"
-            )
-        ) {
-
-            return "YouTube";
-
-        }
-
-
-        return u.hostname.replace(
-            "www.",
-            ""
-        );
-
-    } catch {
-
-        return "Nova aba";
-
-    }
-
-}
-
-
-/* ==================================================
-   TEMA GUARDADO
-================================================== */
-
-const savedTheme =
-    localStorage.getItem(
-        "IternetWorldTheme"
-    );
-
-
-if (savedTheme) {
-
-    setTheme(
-        savedTheme
-    );
-
-}
-
-
-/* ==================================================
-   INICIAR
-================================================== */
-
-createTab(
-    "Nova aba"
-);
-
+const savedTheme=localStorage.getItem("iw-theme");
+if(savedTheme) theme(savedTheme);
+
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".menu")) {
+    document.getElementById("themeMenu").classList.remove("show");
+  }
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey && e.key.toLowerCase()==="l") {
+    e.preventDefault();
+    const input=document.getElementById("address");
+    input.focus();
+    input.select();
+  }
+});
+
+createTab();
 </script>
-
 </body>
 </html>
